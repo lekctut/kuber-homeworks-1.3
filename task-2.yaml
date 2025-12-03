@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netology-deployment
+  labels:
+    app: netology-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: netology-deployment
+  template:
+    metadata:
+      labels:
+        app: netology-deployment
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+      initContainers:
+      - name: init-myservice
+        image: busybox
+        command: ['sh', '-c', "until nslookup svc-netology-deployment.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local; do echo waiting for myservice; sleep 2; done"]
+
